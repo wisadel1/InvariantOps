@@ -1,9 +1,12 @@
+from platform import system
+
 from google import genai
 from google.genai import types
 
 from app.config import settings
 from app.llm.prompts import INTENT_SYSTEM_PROMPT
 from app.schemas.intent import IntentResult
+from app.tools.schemas import GET_COUPON_STOCK_TOOL
 
 
 class LLMClient:
@@ -55,3 +58,26 @@ class LLMClient:
 		return IntentResult.model_validate_json(
 			interaction.output_text
 		)
+	
+	def request_tool_call(self, user_message: str):
+		interaction = self.client.interactions.create(
+			model = self.model,
+			input = user_message,
+			system_instruction = (
+				"你是一个校园优惠券系统的智能运营助手。"
+				"根据用户需求判断是否需要调用工具。"
+				"如果用户询问优惠券库存，调用 get_coupon_stock。"
+				"如果缺少必要参数，不要编造参数。"
+				"不要编造任何库存数据。"
+			),
+			tools = [
+				{
+					"type": "function",
+					"name": GET_COUPON_STOCK_TOOL["name"],
+					"description": GET_COUPON_STOCK_TOOL["description"],
+					"parameters": GET_COUPON_STOCK_TOOL["parameters"]
+				}
+			]
+		)
+		
+		return interaction
