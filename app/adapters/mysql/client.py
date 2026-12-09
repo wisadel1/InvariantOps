@@ -3,12 +3,43 @@ import re
 
 import aiomysql
 from aiomysql import DictCursor
-from unicodedata import normalize
-
 
 
 class MySQLAdapterError(Exception):
 	"""MYSQL 数据访问异常"""
+	
+QUERY_REGISTRY = {
+	"list_coupon_templates": {
+		"sql": """
+			SELECT
+				id,
+				template_no,
+				name,
+				total_quantity,
+				issued_quantity,
+				status
+			FROM coupon_template
+			ORDER BY id DESC
+		""",
+		"max_rows": 100,
+	},
+	"get_coupon_template": {
+		"sql": """
+			SELECT
+				id,
+				template_no,
+				name,
+				total_quantity,
+				issued_quantity,
+				status
+			FROM coupon_template
+			WHERE template_no = %s
+			LIMIT 1
+		""",
+		"max_rows": 1,
+		"required_params": 1,
+	},
+}
 
 class MySQLReadOnlyClient:
 	def __init__(
@@ -32,6 +63,66 @@ class MySQLReadOnlyClient:
 		}
 		self._pool = None
 		
+	async def execute_query(
+		self,
+		query_name: str,
+		params = None,
+	):
+		"""仅允许执行注册表中的查询"""
+		query_config = QUERY_REGISTRY.get(query_name)
+		
+		if query_config is None:
+			raise MySQLAdapterError(
+				f"不允许执行的查询类型：{query_name}"
+			)
+		
+		params = params or ()
+		
+		required_params = query_config.get("required_params", 0)
+		
+		if len(params) != required_params:
+			raise MySQLAdapterError("查询参数数量不正确")
+		
+		return await self.fetch_all(
+			sql = query_config["sql"],
+			params = params,
+			max_rows = query_config["max_rows"],
+		)
+		
+	async def get_coupon_stock(self, template_no: str):
+		"""
+		获取指定优惠券模板的数据库库存信息
+		:param template_no: 指定的模板编号
+		"""
+		rows = await self.execute_query(
+			"get_coupon_template",
+			(template_no,)
+		)
+		
+		if not rows:
+			return None
+		
+		template = rows[0]
+		
+		total_quantity = template["total_quantity"]
+		issued_quantity = template["issued_quantity"]
+		
+		if total_quantity is None or issued_quantity is None:
+			raise MySQLAdapterError("优惠券库存字段为空")
+		
+		if total_quantity < 0 or issued_quantity < 0:
+			raise MySQLAdapterError("优惠券库存字段不能为负")
+		if issued_quantity > total_quantity:
+			raise MySQLAdapterError("已发放数量超过总发行数")
+		return {
+			"template_id": template["id"],
+			"template_no": template_no,
+			"total_quantity": total_quantity,
+			"issued_quantity": issued_quantity,
+			"remaining_quantity": total_quantity - issued_quantity,
+			"status": template["status"],
+		}
+	
 	async def connect(self):
 		"""创建 MySQL 连接池"""
 		try:
@@ -68,7 +159,7 @@ class MySQLReadOnlyClient:
 		
 		try:
 			async with self._pool.acquire() as conn:
-				async with conn.cursor() as cursor:
+				async with conn.cursor(DictCursor) as cursor:
 					await asyncio.wait_for(
 						cursor.execute(sql, params),
 						timeout = 5
