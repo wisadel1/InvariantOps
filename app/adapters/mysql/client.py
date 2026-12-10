@@ -4,6 +4,8 @@ import re
 import aiomysql
 from aiomysql import DictCursor
 
+from app.schemas.stock import MySQLStockSnapshot
+
 
 class MySQLAdapterError(Exception):
 	"""MYSQL 数据访问异常"""
@@ -89,7 +91,7 @@ class MySQLReadOnlyClient:
 			max_rows = query_config["max_rows"],
 		)
 		
-	async def get_coupon_stock(self, template_no: str):
+	async def get_coupon_stock(self, template_no: str) -> MySQLStockSnapshot | None:
 		"""
 		获取指定优惠券模板的数据库库存信息
 		:param template_no: 指定的模板编号
@@ -114,14 +116,13 @@ class MySQLReadOnlyClient:
 			raise MySQLAdapterError("优惠券库存字段不能为负")
 		if issued_quantity > total_quantity:
 			raise MySQLAdapterError("已发放数量超过总发行数")
-		return {
-			"template_id": template["id"],
-			"template_no": template_no,
-			"total_quantity": total_quantity,
-			"issued_quantity": issued_quantity,
-			"remaining_quantity": total_quantity - issued_quantity,
-			"status": template["status"],
-		}
+		return MySQLStockSnapshot(
+            template_id=template["id"],
+            total_quantity=total_quantity,
+            issued_quantity=issued_quantity,
+            remaining_quantity=total_quantity - issued_quantity,
+            status=template["status"],
+		)
 	
 	async def connect(self):
 		"""创建 MySQL 连接池"""
