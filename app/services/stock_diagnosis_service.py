@@ -2,8 +2,6 @@ import asyncio
 import logging
 from datetime import datetime, timezone
 
-from torch.mtia import snapshot
-
 from app.schemas.stock_diagnosis import StockDiagnosisResult
 from app.services.stock_snapshot_service import StockSnapshotService
 from app.services.stock_comparison_service import StockComparisonService

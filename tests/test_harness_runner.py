@@ -4,8 +4,9 @@ import threading
 from uuid import uuid4
 
 import pytest
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.harness.exceptions import ToolExecutionError
+from app.harness.exceptions import ToolArgumentsError, ToolExecutionError
 from app.harness.policy import HarnessPolicy
 from app.harness.registry import ToolRegistry, ToolNotFoundError
 from app.harness.runner import HarnessRunner
@@ -18,6 +19,16 @@ from app.schemas.harness import (
 
 def make_task():
     return HarnessTask(task_id=uuid4())
+
+
+class EmptyArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class ValueArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    value: int
+    scale: int = Field(default=2)
 
 
 def run_async(coro):
@@ -34,7 +45,7 @@ def test_sync_tool_runs_in_thread():
         def sync_tool():
             return threading.get_ident()
 
-        registry.register("sync_tool", sync_tool)
+        registry.register("sync_tool", sync_tool, EmptyArgs)
 
         runner = HarnessRunner(registry)
         task = make_task()
@@ -64,11 +75,11 @@ def test_async_tool_execution():
     async def scenario():
         registry = ToolRegistry()
 
-        async def async_tool(value):
+        async def async_tool(value, scale):
             await asyncio.sleep(0.01)
-            return value * 2
+            return value * scale
 
-        registry.register("async_tool", async_tool)
+        registry.register("async_tool", async_tool, ValueArgs)
 
         runner = HarnessRunner(registry)
         task = make_task()
@@ -124,7 +135,7 @@ def test_unregistered_tool_rejected():
 def test_tool_not_allowed():
     async def scenario():
         registry = ToolRegistry()
-        registry.register("query_stock", lambda: 100)
+        registry.register("query_stock", lambda: 100, EmptyArgs)
 
         runner = HarnessRunner(registry)
         task = make_task()
@@ -153,7 +164,7 @@ def test_tool_not_allowed():
 def test_tool_call_budget_exceeded():
     async def scenario():
         registry = ToolRegistry()
-        registry.register("query_stock", lambda: 100)
+        registry.register("query_stock", lambda: 100, EmptyArgs)
 
         runner = HarnessRunner(registry)
         task = make_task()
@@ -198,7 +209,7 @@ def test_tool_execution_failure():
         def failing_tool():
             raise RuntimeError("database connection failed")
 
-        registry.register("failing_tool", failing_tool)
+        registry.register("failing_tool", failing_tool, EmptyArgs)
 
         runner = HarnessRunner(registry)
         task = make_task()
@@ -227,7 +238,7 @@ def test_tool_execution_failure():
 def test_run_task_completed():
     async def scenario():
         registry = ToolRegistry()
-        registry.register("query_stock", lambda: 100)
+        registry.register("query_stock", lambda: 100, EmptyArgs)
 
         runner = HarnessRunner(registry)
         task = make_task()
@@ -263,7 +274,7 @@ def test_run_task_timeout():
         async def slow_tool():
             await asyncio.sleep(1)
 
-        registry.register("slow_tool", slow_tool)
+        registry.register("slow_tool", slow_tool, EmptyArgs)
 
         runner = HarnessRunner(registry)
         task = make_task()
@@ -304,7 +315,7 @@ def test_run_task_cancelled():
             started.set()
             await never_finish.wait()
 
-        registry.register("waiting_tool", waiting_tool)
+        registry.register("waiting_tool", waiting_tool, EmptyArgs)
 
         runner = HarnessRunner(registry)
         task = make_task()
@@ -351,5 +362,63 @@ def test_completed_task_cannot_run_again():
 
         with pytest.raises(ValueError):
             await runner.run_task(task, policy, operation)
+
+    run_async(scenario())
+
+
+# 11. 工具参数校验失败应拒绝执行并记录 REJECTED
+def test_tool_invalid_arguments_rejected():
+    async def scenario():
+        registry = ToolRegistry()
+
+        def calc(value: int, scale: int):
+            return value * scale
+
+        registry.register("calc", calc, ValueArgs)
+
+        runner = HarnessRunner(registry)
+        task = make_task()
+
+        from app.harness.context import HarnessContext
+
+        context = HarnessContext(
+            task,
+            HarnessPolicy(allowed_tools={"calc"}),
+        )
+
+        with pytest.raises(ToolArgumentsError):
+            await runner.execute_tool(
+                context,
+                "calc",
+                {"value": "not_an_int", "extra": 1},
+            )
+
+        assert len(task.traces) == 1
+        assert task.traces[0].status == ToolExecutionStatus.REJECTED
+
+    run_async(scenario())
+
+
+# 12. 非字典类型参数不应导致记录轨迹前崩溃
+def test_tool_non_dict_arguments_rejected():
+    async def scenario():
+        registry = ToolRegistry()
+        registry.register("ping", lambda: "pong", EmptyArgs)
+
+        runner = HarnessRunner(registry)
+        task = make_task()
+
+        from app.harness.context import HarnessContext
+
+        context = HarnessContext(
+            task,
+            HarnessPolicy(allowed_tools={"ping"}),
+        )
+
+        with pytest.raises(ToolArgumentsError):
+            await runner.execute_tool(context, "ping", None)  # type: ignore[arg-type]
+
+        assert len(task.traces) == 1
+        assert task.traces[0].status == ToolExecutionStatus.REJECTED
 
     run_async(scenario())

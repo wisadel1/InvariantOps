@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ConfigDict, ValidationError
 
 from app.harness.context import (
     HarnessContext,
@@ -159,6 +159,16 @@ def test_context_add_trace():
 # ToolRegistry 测试
 # -------------------------
 
+
+class EmptyArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class TemplateNoArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    template_no: str
+
+
 def test_registry_register_and_get():
     registry = ToolRegistry()
 
@@ -168,6 +178,7 @@ def test_registry_register_and_get():
     registry.register(
         name="diagnose_stock",
         handler=diagnose_stock,
+        args_model=TemplateNoArgs,
         description="库存一致性诊断",
     )
 
@@ -175,6 +186,7 @@ def test_registry_register_and_get():
 
     assert tool.name == "diagnose_stock"
     assert tool.description == "库存一致性诊断"
+    assert tool.args_model is TemplateNoArgs
     assert tool.handler("T202601") == "T202601"
 
 
@@ -184,10 +196,10 @@ def test_registry_rejects_duplicate_tool():
     def handler():
         pass
 
-    registry.register("diagnose_stock", handler)
+    registry.register("diagnose_stock", handler, EmptyArgs)
 
     with pytest.raises(ToolAlreadyRegisteredError):
-        registry.register("diagnose_stock", handler)
+        registry.register("diagnose_stock", handler, EmptyArgs)
 
 
 def test_registry_rejects_invalid_tool_name():
@@ -197,14 +209,25 @@ def test_registry_rejects_invalid_tool_name():
         pass
 
     with pytest.raises(ValueError):
-        registry.register("diagnose-stock", handler)
+        registry.register("diagnose-stock", handler, EmptyArgs)
 
 
 def test_registry_rejects_non_callable_handler():
     registry = ToolRegistry()
 
     with pytest.raises(ValueError):
-        registry.register("diagnose_stock", "not a function")
+        registry.register("diagnose_stock", "not a function", EmptyArgs)
+
+
+@pytest.mark.parametrize("invalid_model", [None, int, BaseModel, "EmptyArgs"])
+def test_registry_rejects_invalid_args_model(invalid_model):
+    registry = ToolRegistry()
+
+    def handler():
+        pass
+
+    with pytest.raises(TypeError):
+        registry.register("diagnose_stock", handler, invalid_model)
 
 
 def test_registry_get_unknown_tool():
@@ -220,8 +243,8 @@ def test_registry_contains_and_list():
     def handler():
         pass
 
-    registry.register("diagnose_stock", handler)
-    registry.register("get_coupon_template", handler)
+    registry.register("diagnose_stock", handler, EmptyArgs)
+    registry.register("get_coupon_template", handler, EmptyArgs)
 
     assert registry.contains("diagnose_stock")
     assert not registry.contains("unknown_tool")

@@ -1,8 +1,10 @@
-
+import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
 import re
 from typing import Any
+
+from pydantic import BaseModel
 
 
 class ToolRegistryError(Exception):
@@ -24,6 +26,7 @@ class ToolDefinition:
     name: str
     description: str
     handler: Callable[..., Any]
+    args_model: type[BaseModel]
 
 
 class ToolRegistry:
@@ -36,6 +39,7 @@ class ToolRegistry:
         self,
         name: str,
         handler: Callable[..., Any],
+        args_model: type[BaseModel],
         description: str = "",
     ) -> None:
         """注册一个工具。"""
@@ -48,6 +52,10 @@ class ToolRegistry:
         if not callable(handler):
             raise ValueError("工具处理函数必须可调用")
 
+        if not inspect.isclass(args_model) or not issubclass(args_model, BaseModel)\
+                or args_model is BaseModel:
+            raise TypeError("传入的参数模型必须是BaseModel子类")
+
         if name in self._tools:
             raise ToolAlreadyRegisteredError(
                 f"工具已经注册: {name}"
@@ -57,6 +65,7 @@ class ToolRegistry:
             name=name,
             description=description,
             handler=handler,
+            args_model = args_model,
         )
 
     def get(self, name: str) -> ToolDefinition:

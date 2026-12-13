@@ -9,3 +9,6 @@ class HarnessTimeoutError(HarnessExecutionError):
 	
 class HarnessCancelledError(HarnessExecutionError):
 	"""Harness 任务被取消"""
+	
+class ToolArgumentsError(HarnessExecutionError):
+	"""工具参数校验失败"""

@@ -1,4 +1,5 @@
-from platform import system
+import asyncio
+from typing import Any
 
 from google import genai
 from google.genai import types
@@ -6,7 +7,6 @@ from google.genai import types
 from app.config import settings
 from app.llm.prompts import INTENT_SYSTEM_PROMPT
 from app.schemas.intent import IntentResult
-from app.tools.schemas import GET_COUPON_STOCK_TOOL
 
 
 class LLMClient:
@@ -59,25 +59,32 @@ class LLMClient:
 			interaction.output_text
 		)
 	
-	def request_tool_call(self, user_message: str):
-		interaction = self.client.interactions.create(
-			model = self.model,
-			input = user_message,
-			system_instruction = (
-				"你是一个校园优惠券系统的智能运营助手。"
-				"根据用户需求判断是否需要调用工具。"
-				"如果用户询问优惠券库存，调用 get_coupon_stock。"
-				"如果缺少必要参数，不要编造参数。"
-				"不要编造任何库存数据。"
-			),
-			tools = [
-				{
-					"type": "function",
-					"name": GET_COUPON_STOCK_TOOL["name"],
-					"description": GET_COUPON_STOCK_TOOL["description"],
-					"parameters": GET_COUPON_STOCK_TOOL["parameters"]
-				}
-			]
-		)
-		
-		return interaction
+	async def start_interaction(self, user_message: str, system_instruction: str, tools: list[dict[str, Any]] | None = None):
+		kwargs: dict[str, Any] = {
+			"model": self.model,
+			"input": user_message,
+			"system_instruction": system_instruction,
+		}
+		formatted_tools = self._format_tools(tools)
+		if formatted_tools is not None:
+			kwargs["tools"] = formatted_tools
+		return await asyncio.to_thread(self.client.interactions.create,**kwargs)
+	
+	async def continue_interaction(self, previous_interaction_id: str,
+	                         function_results: list[dict[str, Any]],
+	                         tools: list[dict[str, Any]] | None = None):
+		kwargs = {
+			"model": self.model,
+			"previous_interaction_id": previous_interaction_id,
+			"input": function_results,
+		}
+		formatted_tools = self._format_tools(tools)
+		if formatted_tools is not None:
+			kwargs["tools"] = formatted_tools
+		return await asyncio.to_thread(self.client.interactions.create, **kwargs)
+	
+	@staticmethod
+	def _format_tools(tools: list[dict[str, Any]]) -> list[dict[str, Any]] | None:
+		if not tools:
+			return None
+		return [{"type": "function", **tool} for tool in tools]

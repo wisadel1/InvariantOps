@@ -6,14 +6,14 @@ from collections.abc import Awaitable, Callable
 from datetime import datetime, timezone
 from typing import Any
 
-from torchgen.api.cpp import arguments
+from pydantic import ValidationError
 
 from app.harness.context import (
 	HarnessContext,
 	ToolCallBudgetExceededError,
 	ToolNotAllowedError,
 )
-from app.harness.exceptions import ToolExecutionError
+from app.harness.exceptions import ToolExecutionError, ToolArgumentsError
 from app.harness.policy import HarnessPolicy
 from app.harness.registry import (
 	ToolNotFoundError,
@@ -74,9 +74,27 @@ class HarnessRunner:
 			raise
 		
 		try:
+			if not isinstance(arguments, dict):
+				raise TypeError("工具参数必须是字典")
+			validated_args = tool.args_model.model_validate(arguments)
+		except (TypeError, ValidationError) as exc:
+			self._add_trace(
+				context = context,
+				tool_name = tool_name,
+				args_summary = args_summary,
+				started_at = started_at,
+				start_time = start_time,
+				status = ToolExecutionStatus.REJECTED,
+				error = exc,
+			)
+			raise ToolArgumentsError(
+				f"工具参数校验失败: {tool_name}"
+			) from exc
+		
+		try:
 			result = await self._invoke_handler(
 				tool.handler,
-				arguments,
+				validated_args.model_dump(),
 			)
 		except asyncio.CancelledError:
 			self._add_trace(
@@ -180,8 +198,10 @@ class HarnessRunner:
 		return result
 	
 	@staticmethod
-	def _build_args_summary(arguments: dict[str, Any]) -> str:
+	def _build_args_summary(arguments: Any) -> str:
 		"""只记录参数名称，不记录参数值，避免信息泄露"""
+		if not isinstance(arguments, dict):
+			return f"<non-dict:{type(arguments).__name__}>"
 		keys = sorted(str(key) for key in arguments.keys())
 		summary = ",".join(keys)
 		

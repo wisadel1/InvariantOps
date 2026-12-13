@@ -9,6 +9,7 @@ from app.adapters.mysql.client import (
     MySQLReadOnlyClient,
     MySQLAdapterError,
 )
+from app.schemas.stock import MySQLStockSnapshot
 
 async def main():
     client = MySQLReadOnlyClient(
@@ -87,14 +88,13 @@ async def test_get_coupon_stock():
 
     result = await client.get_coupon_stock("T202601")
 
-    assert result == {
-        "template_id": 1,
-        "template_no": "T202601",
-        "total_quantity": 100,
-        "issued_quantity": 30,
-        "remaining_quantity": 70,
-        "status": 1,
-    }
+    assert result == MySQLStockSnapshot(
+        template_id=1,
+        total_quantity=100,
+        issued_quantity=30,
+        remaining_quantity=70,
+        status=1,
+    )
 
     client.execute_query.assert_awaited_once_with(
         "get_coupon_template",
