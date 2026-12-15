@@ -195,6 +195,8 @@ async def test_agent_direct_reply_without_tool_call():
         "answer": "你好，我可以帮你诊断优惠券库存一致性。",
         "stop_reason": "completed",
         "turns": 1,
+        "verification_report": None,
+        "tool_outputs": [],
     }
     snapshot_service.collect.assert_not_awaited()
 
