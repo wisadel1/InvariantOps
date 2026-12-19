@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
+import hmac
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
 
 from app.adapters.redis.client import RedisReadOnlyClient
 from app.agent.runner import AgentRunner
@@ -9,10 +10,16 @@ from app.harness.registry import ToolRegistry
 from app.harness.runner import HarnessRunner
 from app.invariants.registry import create_default_invariant_registry
 from app.llm.client import LLMClient
+from app.schemas.alert import (
+	AlertWebhookRequest,
+	IncidentListResponse,
+	IncidentRecord,
+)
 from app.schemas.invariant import InvariantVerificationReport
 from app.schemas.report import DiagnosisChatResponse, ToolOutputRecord
 from app.schemas.request import ChatRequest
 from app.adapters.mysql.client import MySQLReadOnlyClient
+from app.services.alert_incident_service import AlertIncidentService
 from app.services.coupon_audit_service import CouponAuditService
 from app.services.invariant_verification_service import (
 	InvariantVerificationService,
@@ -63,11 +70,17 @@ async def lifespan(app: FastAPI):
 	harness_runner = HarnessRunner(tool_registry)
 	llm = LLMClient()
 	agent_runner = AgentRunner(llm, harness_runner, tools = DIAGNOSIS_TOOLS)
+	alert_incident_service = AlertIncidentService(
+		invariant_verification_service,
+		cooldown_seconds = settings.alert_cooldown_seconds,
+	)
 	
 	
 	try:
 		await mysql_client.connect()
 		app.state.agent_runner = agent_runner
+		app.state.invariant_verification_service = invariant_verification_service
+		app.state.alert_incident_service = alert_incident_service
 		app.state.mysql_client = mysql_client
 		app.state.redis_client = redis_client
 		yield
@@ -146,3 +159,56 @@ async def chat(request: ChatRequest, raw_request: Request) -> DiagnosisChatRespo
 		tool_outputs = tool_outputs,
 		traces = task.traces,
 	)
+
+
+def _require_alert_api_key(
+	x_agent_api_key: str | None = Header(default=None, alias="X-Agent-Api-Key"),
+) -> None:
+	expected = (settings.alert_webhook_token or settings.java_agent_api_key or "").strip()
+	if not expected or x_agent_api_key is None:
+		raise HTTPException(
+			status_code=status.HTTP_401_UNAUTHORIZED,
+			detail="未授权访问告警接口",
+		)
+	if not hmac.compare_digest(expected.encode("utf-8"), x_agent_api_key.encode("utf-8")):
+		raise HTTPException(
+			status_code=status.HTTP_401_UNAUTHORIZED,
+			detail="未授权访问告警接口",
+		)
+
+
+@app.post("/alerts/webhook", response_model=IncidentRecord)
+async def receive_alert_webhook(
+	payload: AlertWebhookRequest,
+	raw_request: Request,
+	_: None = Depends(_require_alert_api_key),
+) -> IncidentRecord:
+	return await raw_request.app.state.alert_incident_service.handle_alert(payload)
+
+
+@app.get("/alerts/incidents", response_model=IncidentListResponse)
+def list_alert_incidents(
+	raw_request: Request,
+	template_no: str | None = Query(default=None),
+	limit: int = Query(default=20, ge=1, le=100),
+	_: None = Depends(_require_alert_api_key),
+) -> IncidentListResponse:
+	return raw_request.app.state.alert_incident_service.list_incidents(
+		template_no=template_no,
+		limit=limit,
+	)
+
+
+@app.get("/alerts/incidents/{incident_id}", response_model=IncidentRecord)
+def get_alert_incident(
+	incident_id: str,
+	raw_request: Request,
+	_: None = Depends(_require_alert_api_key),
+) -> IncidentRecord:
+	record = raw_request.app.state.alert_incident_service.get_incident(incident_id)
+	if record is None:
+		raise HTTPException(
+			status_code=status.HTTP_404_NOT_FOUND,
+			detail=f"未找到告警工单：{incident_id}",
+		)
+	return record
