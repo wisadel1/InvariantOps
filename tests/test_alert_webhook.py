@@ -1,4 +1,5 @@
 import asyncio
+import tempfile
 from unittest.mock import AsyncMock
 
 from fastapi.testclient import TestClient
@@ -25,6 +26,9 @@ def _sample_alert(template_no: str = "T202601", anomaly_type: str = "STOCK_DRIFT
 def _patch_app_dependencies(monkeypatch, mysql_stub=None, redis_stub=None):
     mysql = mysql_stub or StubMySQLClient()
     redis = redis_stub or StubRedisClient()
+    tmp_db = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+    tmp_db.close()
+    monkeypatch.setattr(settings, "incident_db_path", tmp_db.name)
     monkeypatch.setattr(app_main, "MySQLReadOnlyClient", lambda *a, **kw: mysql)
     monkeypatch.setattr(app_main, "RedisReadOnlyClient", lambda *a, **kw: redis)
     monkeypatch.setattr(app_main, "LLMClient", lambda: StubLLMClient([]))

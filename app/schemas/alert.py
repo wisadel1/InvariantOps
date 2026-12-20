@@ -35,6 +35,7 @@ class IncidentRecord(BaseModel):
     incident_id: str
     status: IncidentStatus
     deduplicated: bool = False
+    trace_id: str | None = None
     alert: AlertWebhookRequest
     verification: InvariantVerificationReport | None = None
     error_message: str | None = None

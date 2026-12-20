@@ -21,6 +21,7 @@ from app.schemas.request import ChatRequest
 from app.adapters.mysql.client import MySQLReadOnlyClient
 from app.services.alert_incident_service import AlertIncidentService
 from app.services.coupon_audit_service import CouponAuditService
+from app.services.incident_store import SQLiteIncidentStore
 from app.services.invariant_verification_service import (
 	InvariantVerificationService,
 )
@@ -70,9 +71,11 @@ async def lifespan(app: FastAPI):
 	harness_runner = HarnessRunner(tool_registry)
 	llm = LLMClient()
 	agent_runner = AgentRunner(llm, harness_runner, tools = DIAGNOSIS_TOOLS)
+	incident_store = SQLiteIncidentStore(settings.incident_db_path)
 	alert_incident_service = AlertIncidentService(
 		invariant_verification_service,
 		cooldown_seconds = settings.alert_cooldown_seconds,
+		store = incident_store,
 	)
 	
 	
@@ -81,10 +84,12 @@ async def lifespan(app: FastAPI):
 		app.state.agent_runner = agent_runner
 		app.state.invariant_verification_service = invariant_verification_service
 		app.state.alert_incident_service = alert_incident_service
+		app.state.incident_store = incident_store
 		app.state.mysql_client = mysql_client
 		app.state.redis_client = redis_client
 		yield
 	finally:
+		incident_store.close()
 		await mysql_client.close()
 		await redis_client.close()
 		llm.close()
@@ -181,9 +186,13 @@ def _require_alert_api_key(
 async def receive_alert_webhook(
 	payload: AlertWebhookRequest,
 	raw_request: Request,
+	x_trace_id: str | None = Header(default=None, alias="X-Trace-Id"),
 	_: None = Depends(_require_alert_api_key),
 ) -> IncidentRecord:
-	return await raw_request.app.state.alert_incident_service.handle_alert(payload)
+	return await raw_request.app.state.alert_incident_service.handle_alert(
+		payload,
+		trace_id=x_trace_id,
+	)
 
 
 @app.get("/alerts/incidents", response_model=IncidentListResponse)

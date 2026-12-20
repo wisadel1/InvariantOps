@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     java_api_base_url: str = "http://localhost:8080"
     alert_webhook_token: str | None = None
     alert_cooldown_seconds: float = 30.0
+    incident_db_path: str = "data/incidents.db"
 
     redis_url: str
 
