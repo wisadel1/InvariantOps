@@ -1,0 +1,53 @@
+name: Regression
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Test and verify Spring configuration packaging
+        working-directory: campus-coupon
+        run: |
+          test ! -e src/main/resources/application.yml
+          cp src/main/resources/application-example.yml src/main/resources/application.yml
+          mvn -B package
+          jar tf target/*.jar > "$RUNNER_TEMP/jar-list"
+          grep -Eq '(^|/)application-example\.yml$' "$RUNNER_TEMP/jar-list"
+          if grep -Eq '(^|/)application\.(ya?ml|properties)$' "$RUNNER_TEMP/jar-list"; then
+            echo "Local Spring configuration found in JAR"
+            exit 1
+          fi
+
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: invariant-ops
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: invariant-ops/requirements*.txt
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - run: python -m pytest -q -m "not integration" --ignore=tests/test_mysql.py --ignore=tests/test_redis.py --ignore=tests/test_llm_client.py --ignore=tests/test_intent.py
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose without starting services
+        run: docker compose --env-file .env.example config --quiet

@@ -1,27 +1,47 @@
-# Python
-__pycache__/
-*.py[cod]
-
-# Virtual environment
-.venv/
-venv/
-
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
+application.yml
+application.properties
+**/src/main/resources/application.yml
+**/src/main/resources/application.properties
 
-# IDE
-.idea/
-.vscode/
-
-# Test, data and log files
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Java / Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Data, logs and temp files
+logs/
 *.log
+*.tmp
 data/
+data/*.db
 *.db
 *.db-journal
 *.db-wal
 *.db-shm
+
+# IDE & OS
+.idea/
+.vscode/
+*.iws
+*.iml
+*.ipr
+.DS_Store
+Thumbs.db
+
+# Misc
+benchmark-results/
+**/src/main/resources/application.yaml

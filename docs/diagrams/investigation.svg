@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="624" viewBox="0 0 1000 624" role="img" aria-labelledby="title desc">
+<title id="title">诊断决策与人工复验</title><desc id="desc">确定性规则先行。未决时按预算取证，失败时创建受控提案。审批和执行回报分离，成功回报后独立复验。</desc>
+<style>text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}</style>
+<defs>
+<marker id="a1456a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1456a3"/></marker>
+<marker id="a006b60" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#006b60"/></marker>
+<marker id="a924509" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#924509"/></marker>
+<marker id="a536c82" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536c82"/></marker>
+</defs>
+<rect width="1000" height="624" rx="18" fill="#fff" stroke="#cbd8e5"/>
+<rect x="24" y="20" width="48" height="36" rx="9" fill="#142e47" stroke="none"/>
+<text x="48" y="44" text-anchor="middle" font-size="17" fill="#fff" font-weight="700">03</text>
+<text x="88" y="46" text-anchor="start" font-size="23" fill="#142e47" font-weight="700">诊断决策与人工复验</text>
+<rect x="26" y="84" width="250" height="76" rx="9" fill="#f0f4f8" stroke="#536c82"/>
+<text x="151.0" y="115" text-anchor="middle" font-size="19" fill="#536c82" font-weight="700">手动调查或告警</text>
+<text x="151.0" y="140" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">解析模板与调查范围</text>
+<rect x="374" y="84" width="252" height="76" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="500.0" y="115" text-anchor="middle" font-size="19" fill="#006b60" font-weight="700">Java 不变量校验</text>
+<text x="500.0" y="140" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">首轮由 Harness 发起</text>
+<rect x="724" y="84" width="250" height="76" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="849.0" y="115" text-anchor="middle" font-size="19" fill="#006b60" font-weight="700">健康报告</text>
+<text x="849.0" y="140" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">HEALTHY</text>
+<path d="M276 122H373" fill="none" stroke="#536c82" stroke-width="2"  marker-end="url(#a536c82)"/>
+<path d="M626 122H723" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<text x="675" y="111" text-anchor="middle" font-size="15" fill="#006b60" font-weight="700">PASS</text>
+<rect x="26" y="231" width="250" height="76" rx="9" fill="#eaf3ff" stroke="#1456a3"/>
+<text x="151.0" y="262" text-anchor="middle" font-size="19" fill="#1456a3" font-weight="700">选择下一步</text>
+<text x="151.0" y="287" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">模型规划或规则回退</text>
+<rect x="26" y="363" width="250" height="76" rx="9" fill="#eaf3ff" stroke="#1456a3"/>
+<text x="151.0" y="394" text-anchor="middle" font-size="19" fill="#1456a3" font-weight="700">Harness 只读取证</text>
+<text x="151.0" y="419" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">校验权限、参数、预算与去重</text>
+<rect x="26" y="496" width="250" height="76" rx="9" fill="#f0f4f8" stroke="#536c82"/>
+<text x="151.0" y="527" text-anchor="middle" font-size="19" fill="#536c82" font-weight="700">未决报告</text>
+<text x="151.0" y="552" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">保留可供人工核查的假设</text>
+<path d="M403 160V193H151V230" fill="none" stroke="#1456a3" stroke-width="2"  marker-end="url(#a1456a3)"/>
+<text x="280" y="185" text-anchor="middle" font-size="15" fill="#1456a3" font-weight="600">INCONCLUSIVE</text>
+<path d="M151 307V362" fill="none" stroke="#1456a3" stroke-width="2"  marker-end="url(#a1456a3)"/>
+<text x="165" y="340" text-anchor="start" font-size="15" fill="#1456a3" font-weight="500">有可执行动作</text>
+<path d="M276 401H320V267H277" fill="none" stroke="#1456a3" stroke-width="2"  marker-end="url(#a1456a3)"/>
+<text x="330" y="329" text-anchor="start" font-size="15" fill="#1456a3" font-weight="500">继续调查</text>
+<path d="M320 401V534H277" fill="none" stroke="#536c82" stroke-width="2"  marker-end="url(#a536c82)"/>
+<text x="334" y="484" text-anchor="start" font-size="15" fill="#536c82" font-weight="500">预算耗尽</text>
+<path d="M26 269H12V534H25" fill="none" stroke="#536c82" stroke-width="2"  marker-end="url(#a536c82)"/>
+<text x="29" y="464" text-anchor="start" font-size="15" fill="#536c82" font-weight="500">无可行新动作</text>
+<rect x="470" y="231" width="248" height="76" rx="9" fill="#fff2db" stroke="#924509"/>
+<text x="594.0" y="262" text-anchor="middle" font-size="19" fill="#924509" font-weight="700">受控提案</text>
+<text x="594.0" y="287" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">由 Java 持久化并校验</text>
+<path d="M594 160V230" fill="none" stroke="#924509" stroke-width="2"  marker-end="url(#a924509)"/>
+<text x="607" y="202" text-anchor="start" font-size="16" fill="#924509" font-weight="700">FAIL</text>
+<rect x="470" y="363" width="248" height="76" rx="9" fill="#fff2db" stroke="#924509"/>
+<text x="594.0" y="394" text-anchor="middle" font-size="19" fill="#924509" font-weight="700">① 人工审批</text>
+<text x="594.0" y="419" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">核对提案哈希与当前状态</text>
+<path d="M594 307V362" fill="none" stroke="#924509" stroke-width="2"  marker-end="url(#a924509)"/>
+<rect x="470" y="496" width="248" height="76" rx="9" fill="#fff2db" stroke="#924509"/>
+<text x="594.0" y="527" text-anchor="middle" font-size="19" fill="#924509" font-weight="700">② 人工执行回报</text>
+<text x="594.0" y="552" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">运维按手册执行并登记结果</text>
+<path d="M594 439V495" fill="none" stroke="#924509" stroke-width="2"  marker-end="url(#a924509)"/>
+<text x="609" y="474" text-anchor="start" font-size="15" fill="#924509" font-weight="600">批准</text>
+<rect x="772" y="496" width="202" height="76" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="873.0" y="527" text-anchor="middle" font-size="19" fill="#006b60" font-weight="700">独立复验</text>
+<text x="873.0" y="552" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">新 Trace · 新取证上下文</text>
+<path d="M718 534H771" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<text x="744" y="524" text-anchor="middle" font-size="14" fill="#006b60" font-weight="600">成功</text>
+<rect x="772" y="363" width="202" height="76" rx="9" fill="#f0f4f8" stroke="#536c82"/>
+<text x="873.0" y="394" text-anchor="middle" font-size="19" fill="#536c82" font-weight="700">归档报告</text>
+<text x="873.0" y="419" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">记录终态与证据</text>
+<path d="M873 496V440" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<path d="M718 401H771" fill="none" stroke="#536c82" stroke-width="2"  marker-end="url(#a536c82)"/>
+<text x="744" y="390" text-anchor="middle" font-size="14" fill="#536c82" font-weight="600">拒绝</text>
+<text x="26" y="605" text-anchor="start" font-size="15" fill="#435b70" font-weight="400">补充路径　取证得到确定结论时转入 PASS 或 FAIL 分支。审批过期、执行失败或中止时记录结果，跳过成功复验。</text>
+</svg>

@@ -1,0 +1,19 @@
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+.idea/
+.env
+data/
+tests/
+# Archived direct-access tools and their exclusive callers
+app/adapters/
+app/mcp_server.py
+app/services/coupon_audit_service.py
+app/services/stock_snapshot_service.py
+app/services/invariant_verification_service.py
+app/services/stock_diagnosis_service.py
+app/tools/register.py
+app/tools/handlers/coupon_audit.py
+app/tools/handlers/invariants.py
+app/tools/handlers/stock.py

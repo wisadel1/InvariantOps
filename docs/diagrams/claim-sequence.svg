@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="642" viewBox="0 0 1000 642" role="img" aria-labelledby="title desc">
+<title id="title">异步领券与库存收敛</title><desc id="desc">领券请求预扣库存后异步入队。消费者提交数据库事务后清除未结标记。结果不明时暂停回补。</desc>
+<style>text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}</style>
+<defs>
+<marker id="a1456a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1456a3"/></marker>
+<marker id="a006b60" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#006b60"/></marker>
+<marker id="a924509" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#924509"/></marker>
+<marker id="a536c82" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536c82"/></marker>
+</defs>
+<rect width="1000" height="642" rx="18" fill="#fff" stroke="#cbd8e5"/>
+<rect x="24" y="20" width="48" height="36" rx="9" fill="#142e47" stroke="none"/>
+<text x="48" y="44" text-anchor="middle" font-size="17" fill="#fff" font-weight="700">02</text>
+<text x="88" y="46" text-anchor="start" font-size="23" fill="#142e47" font-weight="700">异步领券与库存收敛</text>
+<rect x="19" y="78" width="138" height="42" rx="9" fill="#f0f4f8" stroke="#536c82"/>
+<text x="88" y="105" text-anchor="middle" font-size="17" fill="#536c82" font-weight="700">领券客户端</text>
+<path d="M88 120V526" stroke="#acbfcf" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="213" y="78" width="138" height="42" rx="9" fill="#eaf3ff" stroke="#1456a3"/>
+<text x="282" y="105" text-anchor="middle" font-size="17" fill="#1456a3" font-weight="700">Java 领券接口</text>
+<path d="M282 120V526" stroke="#acbfcf" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="424" y="78" width="138" height="42" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="493" y="105" text-anchor="middle" font-size="17" fill="#006b60" font-weight="700">Redis</text>
+<path d="M493 120V526" stroke="#acbfcf" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="635" y="78" width="138" height="42" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="704" y="105" text-anchor="middle" font-size="17" fill="#006b60" font-weight="700">RabbitMQ</text>
+<path d="M704 120V526" stroke="#acbfcf" stroke-width="1.5" stroke-dasharray="5 5"/>
+<rect x="837" y="78" width="138" height="42" rx="9" fill="#eaf3ff" stroke="#1456a3"/>
+<text x="906" y="105" text-anchor="middle" font-size="17" fill="#1456a3" font-weight="700">Java 消费者</text>
+<path d="M906 120V526" stroke="#acbfcf" stroke-width="1.5" stroke-dasharray="5 5"/>
+<path d="M88 163H282" fill="none" stroke="#1456a3" stroke-width="2"  marker-end="url(#a1456a3)"/>
+<text x="185.0" y="154" text-anchor="middle" font-size="15" fill="#1456a3" font-weight="600">提交领券请求</text>
+<path d="M282 210H493" fill="none" stroke="#1456a3" stroke-width="2"  marker-end="url(#a1456a3)"/>
+<text x="387.5" y="201" text-anchor="middle" font-size="15" fill="#1456a3" font-weight="600">Lua 去重、预扣、登记未结</text>
+<path d="M493 251H282" fill="none" stroke="#006b60" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a006b60)"/>
+<text x="387.5" y="242" text-anchor="middle" font-size="15" fill="#006b60" font-weight="600">预扣成功</text>
+<path d="M282 294H704" fill="none" stroke="#1456a3" stroke-width="2"  marker-end="url(#a1456a3)"/>
+<text x="493.0" y="285" text-anchor="middle" font-size="15" fill="#1456a3" font-weight="600">发送消息，携带券号与用户 ID</text>
+<path d="M282 338H88" fill="none" stroke="#1456a3" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a1456a3)"/>
+<text x="185.0" y="329" text-anchor="middle" font-size="15" fill="#1456a3" font-weight="600">返回受理券号</text>
+<path d="M704 350H906" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<text x="805.0" y="341" text-anchor="middle" font-size="15" fill="#006b60" font-weight="600">投递领券消息</text>
+<rect x="552" y="370" width="412" height="68" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="758" y="397" text-anchor="middle" font-size="17" fill="#006b60" font-weight="700">MySQL 事务</text>
+<text x="758" y="422" text-anchor="middle" font-size="16" fill="#006b60" font-weight="400">写入发券明细 + 条件递增已发计数，提交</text>
+<path d="M906 478H493" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<text x="699.5" y="469" text-anchor="middle" font-size="15" fill="#006b60" font-weight="600">确认 COMPLETED，移除该券的未结标记</text>
+<path d="M906 520H704" fill="none" stroke="#006b60" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a006b60)"/>
+<text x="805.0" y="511" text-anchor="middle" font-size="15" fill="#006b60" font-weight="600">消费确认 ACK</text>
+<rect x="24" y="543" width="952" height="77" rx="9" fill="#fff2db" stroke="none"/>
+<text x="42" y="574" text-anchor="start" font-size="16" fill="#924509" font-weight="600">异常路径　发送或提交结果不明时，保留未结记录并进入核查。只有获得补偿授权后才允许回补。</text>
+<text x="42" y="602" text-anchor="start" font-size="15" fill="#435b70" font-weight="400">图示为一种成功时序。客户端收到券号与消息投递的先后可以变化，最终发券以已提交明细为准。</text>
+</svg>

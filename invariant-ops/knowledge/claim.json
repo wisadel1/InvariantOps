@@ -1,0 +1,20 @@
+[
+  {"event":"reserve", "redis":-1, "actual":0, "evidence":"none",
+   "source":"coupon_deduct.lua", "anchor":"redis.call('DECR',stock)"},
+  {"event":"publish", "redis":0, "actual":0, "evidence":"failed",
+   "source":"CouponClaimProducer.java", "anchor":"rabbitTemplate.convertAndSend("},
+  {"event":"consume_commit", "redis":0, "actual":-1, "evidence":"none",
+   "source":"CouponClaimConsumer.java", "anchor":"userCouponMapper.insert(userCoupon);"},
+  {"event":"sync_commit", "redis":0, "actual":-1, "evidence":"none",
+   "source":"CouponClaimServiceImpl.java", "anchor":"userCouponMapper.insert(userCoupon);"},
+  {"event":"compensate", "redis":1, "actual":0, "evidence":"none",
+   "source":"claim_transition.lua", "anchor":"redis.call('INCR',stock)"},
+  {"event":"review", "redis":0, "actual":0, "evidence":"none",
+   "source":"CouponClaimStateHelper.java", "anchor":"reviews.record(a.no(), a.template(), reason);"},
+  {"event":"duplicate", "redis":0, "actual":0, "evidence":"none",
+   "source":"CouponClaimStateHelper.java", "anchor":"a.no().equals(other.getCouponNo())"},
+  {"event":"stock_adjust", "redis":"variable", "actual":0, "evidence":"none",
+   "source":"claim_stock.lua", "anchor":"n = n + tonumber(current)"},
+  {"event":"stock_reset", "redis":"variable", "actual":0, "evidence":"none",
+   "source":"claim_stock.lua", "anchor":"redis.call('SET', stock, string.format('%.0f',n))"}
+]

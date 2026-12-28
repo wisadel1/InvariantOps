@@ -1,0 +1,146 @@
+# InvariantOps-v2 Full-Stack 5-Service Compose (TASK-1002 / DESIGN-V1.3.2)
+# Security boundary:
+#   - `invariant-ops` receives ZERO MySQL / Redis / RabbitMQ credentials.
+#   - `AGENT_API_KEY`, `ADMIN_API_KEY`, and `INVARIANTOPS_API_KEY` MUST be three distinct values.
+# Timezone boundary (ADR-012 / COND-02):
+#   - All services run in UTC; MySQL explicitly sets `--default-time-zone=+00:00`.
+
+services:
+  mysql:
+    image: mysql:8.0
+    command:
+      - --default-time-zone=+00:00
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    environment:
+      TZ: UTC
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: campus_coupon
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./campus-coupon/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "everysec", "--maxmemory-policy", "noeviction"]
+    environment:
+      TZ: UTC
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      TZ: UTC
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:-guest}
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  campus-coupon:
+    build:
+      context: ./campus-coupon
+      dockerfile: Dockerfile
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      TZ: UTC
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/campus_coupon?useUnicode=true&characterEncoding=utf-8&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      RABBITMQ_USER: ${RABBITMQ_USER:-guest}
+      RABBITMQ_PASS: ${RABBITMQ_PASS:-guest}
+      APP_AGENT_API_KEY: ${AGENT_API_KEY:?set AGENT_API_KEY in .env}
+      APP_ADMIN_API_KEY: ${ADMIN_API_KEY:?set ADMIN_API_KEY in .env}
+      APP_INVARIANTOPS_ALERT_ENABLED: ${ALERT_ENABLED:-true}
+      APP_INVARIANTOPS_BASE_URL: http://invariant-ops:8000
+      APP_INVARIANTOPS_API_KEY: ${AGENT_API_KEY:?set AGENT_API_KEY in .env}
+    ports:
+      - "${JAVA_PORT:-8080}:8080"
+    volumes:
+      - java_logs:/app/logs
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -qO- --header=\"X-Agent-Api-Key: $$APP_AGENT_API_KEY\" http://127.0.0.1:8080/api/agent/health | grep -q '\"status\":\"ok\"'"
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+
+  invariant-ops:
+    build:
+      context: ./invariant-ops
+      dockerfile: Dockerfile
+    depends_on:
+      campus-coupon:
+        condition: service_healthy
+    # Minimal privilege: NO MYSQL_*, REDIS_*, or RABBITMQ_* credentials injected here!
+    environment:
+      TZ: UTC
+      JAVA_API_BASE_URL: http://campus-coupon:8080
+      JAVA_AGENT_API_KEY: ${AGENT_API_KEY:?set AGENT_API_KEY in .env}
+      ALERT_WEBHOOK_TOKEN: ${AGENT_API_KEY:?set AGENT_API_KEY in .env}
+      INVARIANTOPS_API_KEY: ${INVARIANTOPS_API_KEY:?set INVARIANTOPS_API_KEY in .env}
+      ALERT_COOLDOWN_SECONDS: ${ALERT_COOLDOWN_SECONDS:-30}
+      INCIDENT_DB_PATH: /app/data/invariant_ops.db
+      CHECKPOINT_DB_PATH: /app/data/checkpoints.db
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+    ports:
+      - "${AGENT_PORT:-8000}:8000"
+    volumes:
+      - invariantops_data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  mysql_data:
+  redis_data:
+  rabbitmq_data:
+  java_logs:
+  invariantops_data:

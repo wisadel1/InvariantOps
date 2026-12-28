@@ -1,0 +1,9 @@
+target/
+logs/
+.idea/
+.env
+*.log
+*.jsonl
+*.gz
+src/main/resources/application*
+!src/main/resources/application-example.yml

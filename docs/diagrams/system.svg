@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="510" viewBox="0 0 1000 510" role="img" aria-labelledby="title desc">
+<title id="title">系统架构与数据权限</title><desc id="desc">Python 通过 Java 接口取证、提交提案和回写复验。业务数据库和队列只对 Java 业务服务开放。</desc>
+<style>text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}</style>
+<defs>
+<marker id="a1456a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1456a3"/></marker>
+<marker id="a006b60" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#006b60"/></marker>
+<marker id="a924509" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#924509"/></marker>
+<marker id="a536c82" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#536c82"/></marker>
+</defs>
+<rect width="1000" height="510" rx="18" fill="#fff" stroke="#cbd8e5"/>
+<rect x="24" y="20" width="48" height="36" rx="9" fill="#142e47" stroke="none"/>
+<text x="48" y="44" text-anchor="middle" font-size="17" fill="#fff" font-weight="700">01</text>
+<text x="88" y="46" text-anchor="start" font-size="23" fill="#142e47" font-weight="700">系统架构与数据权限</text>
+<rect x="26" y="94" width="194" height="76" rx="9" fill="#f0f4f8" stroke="#536c82"/>
+<text x="123.0" y="125" text-anchor="middle" font-size="19" fill="#536c82" font-weight="700">用户</text>
+<text x="123.0" y="150" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">发起领券</text>
+<rect x="26" y="364" width="194" height="76" rx="9" fill="#f0f4f8" stroke="#536c82"/>
+<text x="123.0" y="395" text-anchor="middle" font-size="19" fill="#536c82" font-weight="700">运维人员</text>
+<text x="123.0" y="420" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">发起调查 · 查看报告</text>
+<rect x="26" y="224" width="194" height="76" rx="9" fill="#fff2db" stroke="#924509"/>
+<text x="123.0" y="255" text-anchor="middle" font-size="19" fill="#924509" font-weight="700">管理员</text>
+<text x="123.0" y="280" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">审批 · 回填执行结果</text>
+<rect x="350" y="77" width="306" height="380" rx="14" fill="#f7fafc" stroke="#cfdae5"/>
+<rect x="368" y="94" width="270" height="76" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="503.0" y="125" text-anchor="middle" font-size="19" fill="#006b60" font-weight="700">Spring Boot 3</text>
+<text x="503.0" y="150" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">领券 · 消费 · 校验 · 管理面</text>
+<rect x="368" y="267" width="270" height="76" rx="9" fill="#eaf3ff" stroke="#1456a3"/>
+<text x="503.0" y="298" text-anchor="middle" font-size="19" fill="#1456a3" font-weight="700">FastAPI + LangGraph</text>
+<text x="503.0" y="323" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">编排调查 · Harness 执行工具</text>
+<rect x="368" y="364" width="270" height="76" rx="9" fill="#f0f4f8" stroke="#536c82"/>
+<text x="503.0" y="395" text-anchor="middle" font-size="19" fill="#536c82" font-weight="700">SQLite</text>
+<text x="503.0" y="420" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">断点 · 工单 · 案例 · 报告</text>
+<rect x="758" y="80" width="216" height="76" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="866.0" y="111" text-anchor="middle" font-size="19" fill="#006b60" font-weight="700">Redis 7.2</text>
+<text x="866.0" y="136" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">预扣 · 未结索引 · 批次</text>
+<rect x="758" y="186" width="216" height="76" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="866.0" y="217" text-anchor="middle" font-size="19" fill="#006b60" font-weight="700">RabbitMQ 3.13</text>
+<text x="866.0" y="242" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">异步投递 · 消息确认</text>
+<rect x="758" y="292" width="216" height="76" rx="9" fill="#e2f6f0" stroke="#006b60"/>
+<text x="866.0" y="323" text-anchor="middle" font-size="19" fill="#006b60" font-weight="700">MySQL 8.0</text>
+<text x="866.0" y="348" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">发券明细 · 提案 · 审批</text>
+<rect x="758" y="398" width="216" height="76" rx="9" fill="#eaf3ff" stroke="#1456a3"/>
+<text x="866.0" y="429" text-anchor="middle" font-size="19" fill="#1456a3" font-weight="700">可选模型</text>
+<text x="866.0" y="454" text-anchor="middle" font-size="15" fill="#435b70" font-weight="400">规划 · 未决总结</text>
+<path d="M220 132H367" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<text x="293" y="121" text-anchor="middle" font-size="15" fill="#006b60" font-weight="400">领券 API</text>
+<path d="M220 402H283V303H367" fill="none" stroke="#1456a3" stroke-width="2"  marker-end="url(#a1456a3)"/>
+<text x="320" y="289" text-anchor="middle" font-size="15" fill="#1456a3" font-weight="400">X-Api-Key</text>
+<path d="M220 262H270V159H367" fill="none" stroke="#924509" stroke-width="2"  marker-end="url(#a924509)"/>
+<text x="280" y="237" text-anchor="start" font-size="15" fill="#924509" font-weight="600">管理接口</text>
+<path d="M411 170V266" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<text x="426" y="204" text-anchor="start" font-size="15" fill="#006b60" font-weight="500">告警 Webhook</text>
+<path d="M598 267V171" fill="none" stroke="#1456a3" stroke-width="2"  marker-end="url(#a1456a3)"/>
+<text x="583" y="242" text-anchor="end" font-size="15" fill="#1456a3" font-weight="500">只读取证 · 提案 · 复验</text>
+<path d="M503 343V363" fill="none" stroke="#536c82" stroke-width="2"  marker-end="url(#a536c82)"/>
+<path d="M638 117H757" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<path d="M638 135H721V224H757" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<path d="M638 153H695V330H757" fill="none" stroke="#006b60" stroke-width="2"  marker-end="url(#a006b60)"/>
+<path d="M638 307H669V436H757" fill="none" stroke="#1456a3" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a1456a3)"/>
+<text x="26" y="487" text-anchor="start" font-size="16" fill="#142e47" font-weight="500">权限边界　Python 容器不持有业务库、Redis、RabbitMQ 或管理员凭据。人工修改库存须按运维手册操作。</text>
+</svg>

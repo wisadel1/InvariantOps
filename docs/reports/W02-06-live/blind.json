@@ -1,0 +1,162 @@
+[
+  {
+    "id": "44466e8847",
+    "evidence": {
+      "E001": {
+        "verification_id": "v1",
+        "template_no": "T900001",
+        "trace_id": "trial",
+        "overall_status": "INCONCLUSIVE",
+        "violated_invariants": [],
+        "root_cause_codes": [
+          "SAMPLING_INCONCLUSIVE"
+        ],
+        "stability": {
+          "status": "INCONCLUSIVE",
+          "requested_samples": 3,
+          "sample_count": 3,
+          "mismatch_count": 2,
+          "missing_key_count": 0,
+          "invalid_count": 0,
+          "negative_count": 0,
+          "error_count": 0
+        },
+        "samples_detail": [
+          {
+            "sample_index": 1,
+            "collected_at": "2026-12-23T06:30:01Z",
+            "redis_status": "PRESENT",
+            "redis_remaining": 80,
+            "db_counter_remaining": 80,
+            "actual_remaining": 80,
+            "comparison_status": "MATCH",
+            "difference": 0
+          },
+          {
+            "sample_index": 2,
+            "collected_at": "2026-12-23T06:30:02Z",
+            "redis_status": "PRESENT",
+            "redis_remaining": 85,
+            "db_counter_remaining": 80,
+            "actual_remaining": 80,
+            "comparison_status": "MISMATCH",
+            "difference": 5
+          },
+          {
+            "sample_index": 3,
+            "collected_at": "2026-12-23T06:30:03Z",
+            "redis_status": "PRESENT",
+            "redis_remaining": 85,
+            "db_counter_remaining": 80,
+            "actual_remaining": 80,
+            "comparison_status": "MISMATCH",
+            "difference": 5
+          }
+        ],
+        "issuance_summary": {
+          "template_total_quantity": 100,
+          "template_issued_quantity": 20,
+          "actual_issued_count": 20,
+          "actual_remaining": 80,
+          "issuance_diff": 0,
+          "is_oversold": false
+        },
+        "order_summary": {
+          "status": "CONSISTENT",
+          "zombie_locked_count": 0,
+          "unlocked_active_count": 0,
+          "paid_not_redeemed_count": 0,
+          "redeemed_without_paid_order_count": 0,
+          "duplicate_bound_count": 0,
+          "user_mismatch_count": 0,
+          "expired_created_count": 0
+        },
+        "checks": [],
+        "suggested_actions": [],
+        "verified_at": "2026-12-23T06:30:00Z"
+      },
+      "E002": {
+        "template_no": "T900001",
+        "status": "CONSISTENT",
+        "template_total_quantity": 100,
+        "template_issued_quantity": 20,
+        "actual_issued_count": 20,
+        "unused_count": 20,
+        "locked_count": 0,
+        "redeemed_count": 0,
+        "other_status_count": 0,
+        "issuance_diff": 0,
+        "actual_remaining": 80,
+        "is_oversold": false,
+        "duplicate_user_template_groups": 0,
+        "page": 1,
+        "page_size": 20,
+        "total_anomalies": 0,
+        "has_more": false,
+        "anomaly_items": [],
+        "audited_at": "2026-12-23T06:30:00Z"
+      },
+      "E003": {
+        "template_no": "T900001",
+        "status": "CONSISTENT",
+        "zombie_locked_coupons": {
+          "count": 0,
+          "has_more": false,
+          "items": []
+        },
+        "unlocked_active_order_coupons": {
+          "count": 0,
+          "has_more": false,
+          "items": []
+        },
+        "paid_not_redeemed_coupons": {
+          "count": 0,
+          "has_more": false,
+          "items": []
+        },
+        "redeemed_without_paid_order": {
+          "count": 0,
+          "has_more": false,
+          "items": []
+        },
+        "duplicate_bound_coupons": {
+          "count": 0,
+          "has_more": false,
+          "items": []
+        },
+        "user_mismatch_items": {
+          "count": 0,
+          "has_more": false,
+          "items": []
+        },
+        "expired_created_orders": {
+          "count": 0,
+          "has_more": false,
+          "items": []
+        },
+        "audited_at": "2026-12-23T06:30:00Z"
+      },
+      "E004": {
+        "template_no": "T900001",
+        "template_id": 1,
+        "template_status": 1,
+        "mysql": {
+          "total_quantity": 100,
+          "issued_quantity": 20,
+          "db_counter_remaining": 80,
+          "actual_issued_count": 20,
+          "actual_remaining": 80
+        },
+        "redis": {
+          "key": "coupon:stock:1",
+          "status": "PRESENT",
+          "remaining_quantity": 85,
+          "raw_value": null,
+          "ttl": null,
+          "error_message": null
+        },
+        "collected_at": "2026-12-23T06:30:04Z"
+      }
+    }
+  }
+]
